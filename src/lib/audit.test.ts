@@ -7,6 +7,7 @@ import {
   decodeAuditLog,
   encodeAuditLog,
   HASH_ALGORITHM,
+  hashCanonical,
   replayAuditEvents,
   type AuditAction,
   type AuditEvent,
@@ -32,6 +33,12 @@ function build(actions: readonly AuditAction[]): AuditEvent[] {
 }
 
 describe("audit log", () => {
+  it("pins canonical key order and the checksum", () => {
+    const value = { type: "advance-clock", to: "x" };
+    expect(canonicalSerialize(value)).toBe('{"to":"x","type":"advance-clock"}');
+    expect(hashCanonical(value)).toBe("fnv1a64-v1:33bc01db5102b713");
+  });
+
   it("replays deterministically independent of object key insertion order", () => {
     const actions: AuditAction[] = [
       { type: "acknowledge", targetId: "S01", note: "Taking ownership" },
@@ -104,5 +111,12 @@ describe("audit log", () => {
     expect(state.targets.S04.resolved).toBe(false);
     expect(state.targets.S04.humanDisposition).toBe("false_positive_extraction");
     expect(state.targets.S04.tamperReasons).toEqual(["Demo mutation requested"]);
+  });
+
+  it("replays target ids that collide with object prototype keys", () => {
+    const state = replayAuditEvents(
+      build([{ type: "resolve", targetId: "__proto__", disposition: "accepted_risk" }]),
+    );
+    expect(state.targets.__proto__.humanDisposition).toBe("accepted_risk");
   });
 });

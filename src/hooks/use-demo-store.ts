@@ -16,6 +16,13 @@ export interface UseDemoStoreResult extends DemoStoreSnapshot {
   exportLog(): string;
 }
 
+export function resolveExpectedHead(
+  expectedHead: string | null | undefined,
+  snapshotHead: string | null,
+): string | null {
+  return expectedHead === undefined ? snapshotHead : expectedHead;
+}
+
 /**
  * SSR-safe access to the browser demo audit log. Server rendering always sees
  * an immutable empty snapshot; the client subscribes after hydration.
@@ -28,7 +35,7 @@ export function useDemoStore(providedStore?: DemoStore): UseDemoStoreResult {
     (
       action: AuditAction,
       options: Omit<AppendOptions, "expectedHead"> & { expectedHead?: string | null },
-    ) => store.append(action, { ...options, expectedHead: options.expectedHead ?? snapshot.head }),
+    ) => store.append(action, { ...options, expectedHead: resolveExpectedHead(options.expectedHead, snapshot.head) }),
     [store, snapshot.head],
   );
   const reset = useCallback((expectedHead?: string | null) => store.reset(expectedHead), [store]);

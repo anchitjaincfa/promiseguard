@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { decodeAuditLog, StaleAuditHeadError } from "./audit";
+import { resolveExpectedHead } from "../hooks/use-demo-store";
 import {
   DEFAULT_DEMO_STORAGE_KEY,
   DemoStore,
@@ -19,6 +20,25 @@ class TestChannel implements NotificationChannel {
 }
 
 describe("DemoStore", () => {
+  it("preserves an explicit genesis head instead of replacing null", () => {
+    expect(resolveExpectedHead(null, "fnv1a64-v1:newer")).toBeNull();
+    expect(resolveExpectedHead(undefined, "fnv1a64-v1:newer")).toBe("fnv1a64-v1:newer");
+  });
+
+  it("caches storage read failures for useSyncExternalStore", () => {
+    const failure = new Error("storage unavailable");
+    const store = new DemoStore({
+      storage: {
+        getItem: () => { throw failure; },
+        setItem: () => { throw failure; },
+        removeItem: () => { throw failure; },
+      },
+    });
+    const first = store.getSnapshot();
+    expect(first.error).toBe("storage unavailable");
+    expect(store.getSnapshot()).toBe(first);
+  });
+
   it("rejects an append based on a stale head", () => {
     const storage = new MemoryStorage();
     const store = new DemoStore({ storage });

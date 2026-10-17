@@ -90,7 +90,7 @@ export class StaleAuditHeadError extends Error {
 
 /**
  * Canonical JSON with lexicographically sorted object keys.
- * Undefined values and non-JSON values are rejected rather than silently changed.
+ * Undefined object fields are omitted like JSON; non-JSON values elsewhere are rejected.
  */
 export function canonicalSerialize(value: unknown): string {
   if (value === null) return "null";
@@ -107,7 +107,7 @@ export function canonicalSerialize(value: unknown): string {
     }
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, item]) => item !== undefined)
-      .sort(([left], [right]) => left.localeCompare(right));
+      .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
     return `{${entries
       .map(([key, item]) => `${JSON.stringify(key)}:${canonicalSerialize(item)}`)
       .join(",")}}`;
@@ -155,7 +155,7 @@ function requireString(value: unknown, label: string): string {
 }
 
 function requireOptionalString(value: unknown, label: string): string | undefined {
-  if (value === undefined) return undefined;
+  if (value === undefined || value === "") return undefined;
   return requireString(value, label);
 }
 
@@ -363,7 +363,7 @@ function updateTarget(
     ...state,
     targets: {
       ...state.targets,
-      [targetId]: update(state.targets[targetId] ?? initialTarget()),
+      [targetId]: update(Object.hasOwn(state.targets, targetId) ? state.targets[targetId] : initialTarget()),
     },
   };
 }

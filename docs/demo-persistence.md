@@ -14,11 +14,11 @@ The value at `promiseguard:demo:audit` is a versioned envelope containing an app
 
 Replay produces the clock and per-scenario reviewer state. A resolve action records a human disposition. Reopen, acknowledge, simulated clock changes, and tamper-demo actions never erase that disposition. Only a later explicit resolve can replace it.
 
-Version 1 logs are validated with their original chain before being upcast. The v1 `decision` field becomes the v2 `disposition` field, and a fresh v2 chain is written back. Unknown versions, actions, dispositions, or hash algorithms fail closed.
+Version 1 logs are validated with their original chain before being upcast. The v1 `decision` field becomes the v2 `disposition` field, and a fresh v2 chain is prepared; the next append writes the migrated envelope. Unknown versions, actions, dispositions, or hash algorithms fail closed.
 
 ## Canonicalization and hashing
 
-Objects are serialized as JSON with lexicographically sorted keys; array order is retained. Non-finite numbers and non-JSON values are rejected. This makes replay and hashes deterministic across supported browsers.
+Objects are serialized as JSON with keys sorted by locale-independent UTF-16 code-unit order; array order is retained. Non-finite numbers and non-JSON values are rejected. This makes replay and hashes deterministic across supported browsers.
 
 The chain uses **FNV-1a 64-bit**, labeled `fnv1a64-v1`. FNV is a fast deterministic checksum, **not a cryptographic hash or signature**. It detects corruption and casual edits when a hash is not recomputed. Anyone able to rewrite localStorage can recompute the entire chain, so the UI must never describe this as tamper-proof. Production audit integrity needs server-held identities, authorization, durable append semantics, a cryptographic construction such as HMAC-SHA-256 or signed Merkle roots, and protected key custody.
 
@@ -37,7 +37,8 @@ The browser store uses:
 - localStorage for the event envelope;
 - BroadcastChannel when available for cross-context invalidation;
 - the `storage` event as a second cross-tab notification path;
-- an in-process subscriber set for same-tab updates.
+- an in-process subscriber set for same-tab updates;
+- an in-memory fallback when browser storage is unavailable.
 
 If a log is malformed or its chain does not verify, the snapshot exposes an error and does not replay partial state.
 

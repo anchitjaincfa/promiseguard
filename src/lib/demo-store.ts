@@ -1,8 +1,10 @@
 import {
   appendAuditEvent,
   auditHead,
+  AUDIT_SCHEMA_VERSION,
   decodeAuditLog,
   encodeAuditLog,
+  HASH_ALGORITHM,
   initialDemoState,
   replayAuditEvents,
   StaleAuditHeadError,
@@ -68,7 +70,7 @@ function defaultId(): string {
 }
 
 function emptyEnvelope(): AuditEnvelope {
-  return { schemaVersion: 2, hashAlgorithm: "fnv1a64-v1", events: [] };
+  return { schemaVersion: AUDIT_SCHEMA_VERSION, hashAlgorithm: HASH_ALGORITHM, events: [] };
 }
 
 export class DemoStore {
@@ -82,6 +84,7 @@ export class DemoStore {
   readonly #unsubscribeExternal?: () => void;
   #lastRaw: string | null | undefined;
   #snapshot: DemoStoreSnapshot | undefined;
+  #storageReadError: string | undefined;
 
   constructor(options: DemoStoreOptions) {
     this.#storage = options.storage;
@@ -104,8 +107,14 @@ export class DemoStore {
     try {
       raw = this.#storage.getItem(this.#storageKey);
     } catch (error) {
-      return this.#errorSnapshot(error);
+      const message = error instanceof Error ? error.message : String(error);
+      if (message === this.#storageReadError && this.#snapshot) return this.#snapshot;
+      this.#storageReadError = message;
+      this.#lastRaw = undefined;
+      this.#snapshot = this.#errorSnapshot(error);
+      return this.#snapshot;
     }
+    this.#storageReadError = undefined;
     if (raw === this.#lastRaw && this.#snapshot) return this.#snapshot;
 
     if (raw === null) {
@@ -120,10 +129,8 @@ export class DemoStore {
     }
 
     try {
-      const { envelope, migrated } = decodeAuditLog(raw);
-      const normalized = migrated ? encodeAuditLog(envelope.events) : raw;
-      if (migrated) this.#storage.setItem(this.#storageKey, normalized);
-      this.#lastRaw = normalized;
+      const { envelope } = decodeAuditLog(raw);
+      this.#lastRaw = raw;
       this.#snapshot = {
         events: Object.freeze([...envelope.events]),
         head: auditHead(envelope.events),
@@ -198,13 +205,14 @@ export class DemoStore {
   }
 
   #publish(): void {
-    this.#changed();
     this.#channel?.postMessage({ type: "changed", key: this.#storageKey });
+    this.#changed();
   }
 
   #changed(): void {
     this.#lastRaw = undefined;
     this.#snapshot = undefined;
+    this.#storageReadError = undefined;
     for (const listener of this.#listeners) listener();
   }
 }
@@ -237,13 +245,20 @@ export function getBrowserDemoStore(): DemoStore {
   if (typeof BroadcastChannel !== "undefined") channel = new BroadcastChannel(DEFAULT_DEMO_CHANNEL);
   const subscribeToExternalChanges = (listener: () => void) => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key === DEFAULT_DEMO_STORAGE_KEY) listener();
+      if (event.key === null || event.key === DEFAULT_DEMO_STORAGE_KEY) listener();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   };
+  let storage: StorageLike;
+  try {
+    storage = window.localStorage;
+    storage.getItem(DEFAULT_DEMO_STORAGE_KEY);
+  } catch {
+    storage = new MemoryStorage();
+  }
   browserStore = new DemoStore({
-    storage: window.localStorage,
+    storage,
     channel,
     subscribeToExternalChanges,
   });
