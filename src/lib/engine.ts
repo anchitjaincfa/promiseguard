@@ -34,7 +34,7 @@ export function evaluateScenario(s:Scenario):Scenario&{display:DisplayStatus}{
  return {...s,display};
 }
 export function summarize(items:Scenario[]){
- const rows=items.map(evaluateScenario),open=rows.filter(s=>s.incident);
+ const rows=items.map(evaluateScenario),open=rows.filter(s=>s.incident&&["Broken","Policy breach","Over-delivered"].includes(s.display));
  const total=(direction:string)=>open.filter(s=>s.amount?.direction===direction).reduce((n,s)=>n+Number(s.amount?.amountMinor??0),0);
  return {tracked:rows.length,openIncidents:open.length,kept:rows.filter(s=>["Kept","Already done"].includes(s.display)).length,review:rows.filter(s=>s.display==="Needs review").length,blindSpots:rows.filter(s=>s.display==="Can't verify").length,owedMinor:String(total("owed_to_customer")),excessMinor:String(total("paid_beyond_promise"))};
 }

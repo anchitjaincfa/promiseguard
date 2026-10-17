@@ -1,4 +1,4 @@
-import type { Factors,Scenario } from "./contracts";
+import {scenarioSchema,type Factors,type Scenario} from "./contracts";
 const epoch="2026-10-13T13:00:00.000Z";
 const base:Factors={lifecycle:"active",extraction:"auto",resolution:"resolved",authorization:"authorized",verifiability:"verifiable",match:"none",timeliness:"not_due",conditionState:"none",assertionKind:"future_promise",disposition:"none"};
 type Seed=Pick<Scenario,"id"|"title"|"summary"|"action"|"expectedDisplay"|"incident"|"severity"|"transcript"|"sourceSpan"|"evidence">&{patch?:Partial<Factors>;amountMinor?:string;direction?:"owed_to_customer"|"paid_beyond_promise"};
@@ -31,4 +31,4 @@ const seeds:Seed[]=[
 ["S26","Policy what-if","Draft policy diff does not rewrite history.","policy","On track",null,"none",{},"Evaluate policy v2 as a preview only.","Evaluate policy v2 as a preview only",["Two incidents clear","Log unchanged"]],
 ["S27","Tamper detection","Audit hash mismatch makes view read-only.","audit","System issue",null,"critical",{verifiability:"evaluation_error"},"Audit verification failed at sequence 18.","Audit verification failed at sequence 18",["Hash mismatch","Reset available"]]
 ].map(r=>{const [id,title,summary,action,expectedDisplay,incident,severity,patch,transcript,sourceSpan,evidence,amountMinor,direction]=r as any;return{id,title,summary,action,expectedDisplay,incident,severity,patch,transcript,sourceSpan,evidence,amountMinor,direction}});
-export const scenarios:Scenario[]=seeds.map((s,index)=>({...s,agent:s.action==="audit"||s.action==="policy"?"System":index%4===0?"Maya Chen":"Fernhill Assistant",agentKind:s.action==="audit"||s.action==="policy"?"system":index%4===0?"human":"ai",factors:{...base,...s.patch},amount:s.amountMinor?{amountMinor:s.amountMinor,currency:s.id==="S21"?"CAD":"USD",direction:s.direction!}:null,occurredAt:epoch,provenance:"simulated"}));
+export const scenarios:Scenario[]=scenarioSchema.array().parse(seeds.map((s,index)=>({...s,agent:s.action==="audit"||s.action==="policy"?"System":index%4===0?"Maya Chen":"Fernhill Assistant",agentKind:s.action==="audit"||s.action==="policy"?"system":index%4===0?"human":"ai",factors:{...base,...s.patch},amount:s.amountMinor?{amountMinor:s.amountMinor,currency:s.id==="S21"?"CAD":"USD",direction:s.direction!}:null,occurredAt:epoch,provenance:"simulated"})));
