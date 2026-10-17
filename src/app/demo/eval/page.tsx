@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {scenarios} from "@/lib/scenarios";
 
+export const metadata = {title:"Evaluation detail · PromiseGuard"};
+
 const links = [
   ["Scenario catalog", "/demo/scenarios"],
   ["Signed ingest", "/demo/docs"],
@@ -21,17 +23,17 @@ export default function EvaluationDetail() {
       {links.map(([label,href])=><Link key={href} className="button secondary" href={href} aria-current={href==="/demo/eval"?"page":undefined}>{label}</Link>)}
     </nav>
 
-    <div className="eyebrow">Evaluation detail · authored synthetic · n=27</div>
+    <div className="eyebrow">Evaluation detail · authored synthetic · n={scenarios.length}</div>
     <h1 style={{maxWidth:960}}>A specification suite, not an accuracy claim.</h1>
     <p className="lede">This report describes an authored synthetic corpus of <b>n={scenarios.length}</b>. It demonstrates expected behavior on named fixtures. It does not estimate precision, recall, production reliability, model accuracy, or customer impact.</p>
 
-    <section aria-label="Corpus summary" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:14,margin:"50px 0"}}>
+    <section aria-label="Corpus summary" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(190px,100%),1fr))",gap:14,margin:"50px 0"}}>
       {[[scenarios.length,"Authored cases"],[statuses,"Display states"],[incidents,"Expected incidents"],[review,"Human-review cases"],[blindSpots,"Declared blind spots"]].map(([value,label])=><article key={label} style={{background:"#fff",border:"1px solid #dfe7e4",borderRadius:12,padding:20}}>
         <strong style={{display:"block",fontSize:32}}>{value}</strong><span style={{color:"#60726c",fontSize:13}}>{label}</span>
       </article>)}
     </section>
 
-    <section aria-labelledby="interpretation" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))",gap:18}}>
+    <section aria-labelledby="interpretation" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(300px,100%),1fr))",gap:18}}>
       <article style={{background:"#eaf8f1",border:"1px solid #baddcc",borderRadius:14,padding:26}}>
         <div className="eyebrow">What it supports</div>
         <h2 id="interpretation" style={{fontSize:26}}>Contract-level confidence</h2>
@@ -56,7 +58,7 @@ export default function EvaluationDetail() {
 
     <section aria-labelledby="coverage" style={{marginTop:54}}>
       <div className="eyebrow">Coverage map</div>
-      <h2 id="coverage" style={{fontSize:32,letterSpacing:"-.035em"}}>Authored behaviors in n=27</h2>
+      <h2 id="coverage" style={{fontSize:32,letterSpacing:"-.035em"}}>Authored behaviors in n={scenarios.length}</h2>
       <div className="checks" style={{maxWidth:"none"}}>
         {[
           ["Promise matching","full, partial, under, surplus, substitution, pre-existing"],
