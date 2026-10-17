@@ -1,3 +1,5 @@
+import { parseCurrencyAmountToMinor } from "./currency";
+
 export const SHOPIFY_ADMIN_API_VERSION = "2026-10" as const;
 
 export interface ShopifyAdminClientOptions {
@@ -117,7 +119,7 @@ export class ShopifyReadOnlyAdapter {
 
     for (let page = 0; page < this.maxPages; page += 1) {
       const response: OrdersResponse = await this.query<OrdersResponse>(ORDER_EVIDENCE_QUERY, {
-        query: `updated_at:>=${updatedSince}`,
+        query: `updated_at:>='${updatedSince}'`,
         after,
       });
       for (const order of response.orders.nodes) {
@@ -175,7 +177,13 @@ export function mapShopifyOrderToEvidence(
     facts: {
       orderUpdatedAt: order.updatedAt,
     },
-    amount: moneyToMinor(refund.totalRefundedSet.shopMoney),
+    amount: {
+      amountMinor: parseCurrencyAmountToMinor(
+        refund.totalRefundedSet.shopMoney.amount,
+        refund.totalRefundedSet.shopMoney.currencyCode,
+      ),
+      currency: refund.totalRefundedSet.shopMoney.currencyCode,
+    },
   }));
 
   const fulfillments: ShopifyEvidence[] = order.fulfillments.map(
@@ -195,24 +203,6 @@ export function mapShopifyOrderToEvidence(
   );
 
   return [...refunds, ...fulfillments];
-}
-
-function moneyToMinor(money: {
-  amount: string;
-  currencyCode: string;
-}): ShopifyMoney {
-  if (!/^-?\d+(?:\.\d+)?$/.test(money.amount)) {
-    throw new Error("Shopify returned an invalid money amount");
-  }
-  const [whole, fraction = ""] = money.amount.split(".");
-  const padded = (fraction + "00").slice(0, 2);
-  const sign = whole.startsWith("-") ? -1n : 1n;
-  const absoluteWhole = whole.replace("-", "");
-  const minor = BigInt(absoluteWhole) * 100n + BigInt(padded);
-  return {
-    amountMinor: (minor * sign).toString(),
-    currency: money.currencyCode,
-  };
 }
 
 function isShopifyDomain(value: string): boolean {

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { parseCurrencyAmountToMinor } from "./currency";
 import {
   SHOPIFY_ADMIN_API_VERSION,
   ShopifyReadOnlyAdapter,
@@ -98,9 +99,17 @@ describe("Shopify read-only adapter", () => {
       "https://promiseguard-test.myshopify.com/admin/api/2026-10/graphql.json",
     );
     expect(init?.method).toBe("POST");
-    expect(init?.body).toContain("updated_at:>=2026-10-16T00:00:00Z");
+    expect(init?.body).toContain("updated_at:>='2026-10-16T00:00:00Z'");
     expect((init?.headers as Record<string, string>)["X-Shopify-Access-Token"]).toBe(
       "secret-token",
+    );
+  });
+
+  it("uses ISO 4217 minor units for zero- and three-decimal currencies", () => {
+    expect(parseCurrencyAmountToMinor("1000.0", "JPY")).toBe("1000");
+    expect(parseCurrencyAmountToMinor("1.234", "KWD")).toBe("1234");
+    expect(() => parseCurrencyAmountToMinor("1.001", "JPY")).toThrow(
+      "more precision",
     );
   });
 

@@ -39,6 +39,35 @@ describe("notification previews", () => {
     expect(preview.text).toContain("USD 12.34");
     expect(preview.html).toContain("&lt;script&gt;");
     expect(preview.html).not.toContain("<script>");
+    expect(
+      buildEmailIncidentPreview({
+        ...fixture,
+        organizationName: "Acme\r\nBcc: attacker@example.com",
+      }).subject,
+    ).not.toContain("\r\n");
+  });
+
+  it("formats currencies using their ISO 4217 minor units", () => {
+    expect(
+      buildEmailIncidentPreview({
+        ...fixture,
+        incident: {
+          ...fixture.incident,
+          amountMinor: "1000",
+          currency: "JPY",
+        },
+      }).text,
+    ).toContain("JPY 1000");
+    expect(
+      buildEmailIncidentPreview({
+        ...fixture,
+        incident: {
+          ...fixture.incident,
+          amountMinor: "1234",
+          currency: "KWD",
+        },
+      }).text,
+    ).toContain("KWD 1.234");
   });
 
   it("rejects non-HTTPS dashboard links", () => {

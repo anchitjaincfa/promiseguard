@@ -1,3 +1,4 @@
+import { formatMinorCurrency } from "./currency";
 import type { IncidentRecord } from "./types";
 
 export interface IncidentNotification {
@@ -58,7 +59,7 @@ export function buildEmailIncidentPreview(
 ): EmailPreview {
   const label = incidentLabel(notification.incident);
   const amount = formatAmount(notification.incident);
-  const subject = `[PromiseGuard] ${label}: ${notification.organizationName}`;
+  const subject = `[PromiseGuard] ${label}: ${stripHeaderControls(notification.organizationName)}`;
   const lines = [
     label,
     notification.promiseSummary,
@@ -92,13 +93,15 @@ function incidentLabel(incident: IncidentRecord): string {
 
 function formatAmount(incident: IncidentRecord): string | null {
   if (incident.amountMinor === null || incident.currency === null) return null;
-  if (!/^-?\d+$/.test(incident.amountMinor)) return null;
-  const minor = BigInt(incident.amountMinor);
-  const sign = minor < 0n ? "-" : "";
-  const absolute = minor < 0n ? -minor : minor;
-  return `${sign}${incident.currency} ${absolute / 100n}.${(absolute % 100n)
-    .toString()
-    .padStart(2, "0")}`;
+  try {
+    return formatMinorCurrency(incident.amountMinor, incident.currency);
+  } catch {
+    return null;
+  }
+}
+
+function stripHeaderControls(value: string): string {
+  return value.replace(/[\r\n\u0000-\u001f\u007f]+/g, " ").trim();
 }
 
 function safeDashboardUrl(value: string): string {
