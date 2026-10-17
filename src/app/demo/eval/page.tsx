@@ -33,10 +33,10 @@ export default function EvaluationDetail() {
       </article>)}
     </section>
 
-    <section aria-labelledby="interpretation" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(300px,100%),1fr))",gap:18}}>
+    <section aria-label="Interpretation" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(300px,100%),1fr))",gap:18}}>
       <article style={{background:"#eaf8f1",border:"1px solid #baddcc",borderRadius:14,padding:26}}>
         <div className="eyebrow">What it supports</div>
-        <h2 id="interpretation" style={{fontSize:26}}>Contract-level confidence</h2>
+        <h2 style={{fontSize:26}}>Contract-level confidence</h2>
         <ul style={{paddingLeft:20,lineHeight:1.8,color:"#405750"}}>
           <li>All named examples parse against the typed scenario schema.</li>
           <li>Expected status precedence is executable and reviewable.</li>
@@ -67,11 +67,11 @@ export default function EvaluationDetail() {
           ["Authorization","authorized, review required, violation"],
           ["Verification","verifiable, blind spot, evaluator error"],
           ["Assertion type","future promise, completed claim, restatement"],
-          ["Conditions","none, pending-ready, met"],
+          ["Conditions","none and met"],
           ["Evidence changes","backdated observation and retraction"],
           ["Money direction","owed to customer and paid beyond promise"],
           ["Human judgment","ambiguous resolution and manager review"]
-        ].map(([title,detail])=><div key={title} style={{gridTemplateColumns:"auto 160px 1fr"}}>✓ <b>{title}</b><span>{detail}</span></div>)}
+        ].map(([title,detail])=><div key={title} style={{gridTemplateColumns:"auto minmax(0,1fr)"}}>✓ <b>{title}</b><span style={{gridColumn:"2",overflowWrap:"anywhere"}}>{detail}</span></div>)}
       </div>
     </section>
 

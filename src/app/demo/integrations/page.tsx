@@ -46,7 +46,7 @@ export default function Integrations() {
     <section aria-labelledby="matrix-title">
       <h2 id="matrix-title" style={{fontSize:32,letterSpacing:"-.035em"}}>Integration matrix</h2>
       <div className="panel" role="region" aria-label="Integration readiness matrix" tabIndex={0} style={{overflowX:"auto"}}>
-        <table style={{width:"100%",minWidth:780,borderCollapse:"collapse",textAlign:"left"}}>
+        <table aria-labelledby="matrix-title" style={{width:"100%",minWidth:780,borderCollapse:"collapse",textAlign:"left"}}>
           <thead><tr style={{background:"#f8faf9"}}>
             <th scope="col" style={{padding:"14px 20px",color:"#52645e"}}>Integration</th>
             <th scope="col" style={{padding:"14px 20px",color:"#52645e"}}>Status</th>

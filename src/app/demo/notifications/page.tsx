@@ -14,7 +14,9 @@ const links = [
 export default function NotificationPreviews() {
   const scenario=scenarios.find(item=>item.id==="S02");
   if(!scenario) throw new Error("Required authored scenario S02 is missing");
-  const amount=(Number(scenario.amount?.amountMinor ?? "0")/100).toFixed(2);
+  if(!scenario.amount) throw new Error("Required authored scenario S02 amount is missing");
+  const amount=new Intl.NumberFormat("en-US",{style:"currency",currency:scenario.amount.currency}).format(Number(scenario.amount.amountMinor)/100);
+  const incidentLabel=scenario.incident?.replaceAll("_"," ") ?? "promise review";
   return <main className="content" style={{paddingTop:64,maxWidth:1180,margin:"0 auto"}}>
     <nav aria-label="Demo resources" style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:44}}>
       <Link className="button secondary" href="/demo">← Demo</Link>
@@ -40,7 +42,7 @@ export default function NotificationPreviews() {
             <div aria-hidden="true" style={{width:40,height:40,borderRadius:9,display:"grid",placeItems:"center",background:"#0e6f54",color:"#fff",fontWeight:800}}>P</div>
             <div style={{minWidth:0}}>
               <p style={{margin:"0 0 8px"}}><b>PromiseGuard</b> <span style={{fontSize:12,color:"#52645e"}}>APP · preview</span></p>
-              <p style={{lineHeight:1.55,margin:"0 0 14px"}}><b style={{textTransform:"capitalize"}}>{scenario.severity}: {scenario.incident?.replaceAll("_"," ")}</b><br/>{scenario.agent} said a ${amount} refund was complete, but no matching refund exists after the evidence watermark.</p>
+              <p style={{lineHeight:1.55,margin:"0 0 14px"}}><b style={{textTransform:"capitalize"}}>{scenario.severity}: {scenario.incident?.replaceAll("_"," ")}</b><br/>{scenario.agent} · {amount} · {scenario.summary}</p>
               <div style={{borderLeft:"4px solid #d64e45",background:"#f8faf9",padding:14,borderRadius:6}}>
                 <b>{scenario.id} · {scenario.title}</b>
                 <p style={{color:"#60726c",margin:"7px 0"}}>“{scenario.sourceSpan}”</p>
@@ -58,15 +60,15 @@ export default function NotificationPreviews() {
           <h2 style={{fontSize:18,margin:0}}>Email preview</h2><span style={{fontSize:11,fontWeight:800,background:"#fff1d5",color:"#6e531d",padding:"5px 8px",borderRadius:99}}>NOT SENT</span>
         </header>
         <div style={{padding:22}}>
-          <dl style={{display:"grid",gridTemplateColumns:"64px 1fr",gap:"8px 12px",paddingBottom:18,borderBottom:"1px solid #e4eae8",margin:0,fontSize:13}}>
-            <dt style={{color:"#52645e"}}>From</dt><dd style={{margin:0}}>PromiseGuard preview &lt;preview@example.invalid&gt;</dd>
-            <dt style={{color:"#52645e"}}>To</dt><dd style={{margin:0}}>Operations team (placeholder)</dd>
-            <dt style={{color:"#52645e"}}>Subject</dt><dd style={{margin:0,fontWeight:750}}>[Critical] Refund claim needs evidence review</dd>
+          <dl style={{display:"grid",gridTemplateColumns:"64px minmax(0,1fr)",gap:"8px 12px",paddingBottom:18,borderBottom:"1px solid #e4eae8",margin:0,fontSize:13}}>
+            <dt style={{color:"#52645e"}}>From</dt><dd style={{margin:0,overflowWrap:"anywhere"}}>PromiseGuard preview &lt;preview@example.invalid&gt;</dd>
+            <dt style={{color:"#52645e"}}>To</dt><dd style={{margin:0,overflowWrap:"anywhere"}}>Operations team (placeholder)</dd>
+            <dt style={{color:"#52645e"}}>Subject</dt><dd style={{margin:0,fontWeight:750,overflowWrap:"anywhere",textTransform:"capitalize"}}>[{scenario.severity}] {incidentLabel} needs evidence review</dd>
           </dl>
           <div style={{padding:"26px 8px 10px"}}>
             <div className="brand"><span>P</span>PromiseGuard</div>
-            <h3 style={{fontSize:26,letterSpacing:"-.035em",marginTop:28}}>A completed refund claim could not be verified.</h3>
-            <p style={{lineHeight:1.65,color:"#405750"}}>Scenario <b>{scenario.id}</b> says a ${amount} refund was already completed. The authored fixture contains no matching transaction after the evidence watermark.</p>
+            <h3 style={{fontSize:26,letterSpacing:"-.035em",marginTop:28}}>{scenario.title}</h3>
+            <p style={{lineHeight:1.65,color:"#405750"}}>Scenario <b>{scenario.id}</b> concerns {amount}. {scenario.summary} The authored fixture source span is “{scenario.sourceSpan}”</p>
             <div style={{background:"#fff1ef",border:"1px solid #edc5bf",borderRadius:10,padding:16,margin:"20px 0"}}>
               <b>Suggested operator action</b>
               <p style={{margin:"7px 0 0",color:"#604944",lineHeight:1.55}}>Confirm the order and payment rail, then correct the customer record or issue the promised refund.</p>

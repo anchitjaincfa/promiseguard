@@ -35,7 +35,7 @@ export default function IngestDocs() {
 
     <aside role="note" style={{margin:"38px 0",padding:24,border:"1px solid #e6c878",borderRadius:14,background:"#fff8e8"}}>
       <strong style={{display:"block",marginBottom:8}}>Deployment truth: built, not deployed for live ingestion</strong>
-      <p style={{margin:0,lineHeight:1.55,color:"#665830"}}>If <code>INGEST_VALIDATOR_SECRET</code> is absent, this demo intentionally returns <code>503</code> with <code>{"{error: \"not_configured\", message: \"Live ingestion is disabled in this demo.\"}"}</code>. No queue, database write, replay worker, or live connector is attached. Replays inside the five-minute timestamp tolerance are not detected because this demo has no nonce or idempotency store.</p>
+      <p style={{margin:0,lineHeight:1.55,color:"#665830"}}>If <code>INGEST_VALIDATOR_SECRET</code> is absent, this demo intentionally returns <code>503</code> with <code>{JSON.stringify({error:"not_configured",message:"Live ingestion is disabled in this demo."})}</code>. No queue, database write, replay worker, or live connector is attached. Replays inside the five-minute timestamp tolerance are not detected because this demo has no nonce or idempotency store.</p>
     </aside>
 
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(310px,100%),1fr))",gap:18}}>
@@ -54,7 +54,7 @@ export default function IngestDocs() {
     <section aria-labelledby="headers" style={{marginTop:50}}>
       <h2 id="headers" style={{fontSize:30,letterSpacing:"-.035em"}}>Required headers</h2>
       <div className="panel" role="region" aria-label="Required request headers" tabIndex={0} style={{overflowX:"auto"}}>
-        <table style={{width:"100%",minWidth:640,borderCollapse:"collapse",textAlign:"left"}}>
+        <table aria-labelledby="headers" style={{width:"100%",minWidth:640,borderCollapse:"collapse",textAlign:"left"}}>
           <thead><tr style={{background:"#f8faf9"}}><th scope="col" style={{padding:16}}>Header</th><th scope="col" style={{padding:16}}>Value</th><th scope="col" style={{padding:16}}>Purpose</th></tr></thead>
           <tbody>
             {[["content-type","application/json","Payload media type."],["x-promiseguard-timestamp","Unix seconds","Five-minute timestamp tolerance; this alone does not prevent in-window replay."],["x-promiseguard-signature","64-character hex","HMAC of timestamp plus exact raw body."]].map(([name,value,note])=><tr key={name} style={{borderTop:"1px solid #edf1ef"}}>
@@ -67,7 +67,7 @@ export default function IngestDocs() {
 
     <section aria-labelledby="example" style={{marginTop:50}}>
       <h2 id="example" style={{fontSize:30,letterSpacing:"-.035em"}}>Runnable request shape</h2>
-      <pre style={{background:"#10231f",color:"#d4e3df",padding:24,borderRadius:14,overflowX:"auto",fontSize:13,lineHeight:1.65}}><code>{curlExample}</code></pre><p style={{fontSize:12,color:"#52645e"}}>Run this only in a trusted local shell. Depending on the operating system, expanded command arguments may be visible to other local users.</p>
+      <pre role="region" aria-label="curl signing example" tabIndex={0} style={{background:"#10231f",color:"#d4e3df",padding:24,borderRadius:14,overflowX:"auto",fontSize:13,lineHeight:1.65}}><code>{curlExample}</code></pre><p style={{fontSize:12,color:"#52645e"}}>Run this only in a trusted local shell. Depending on the operating system, expanded command arguments may be visible to other local users.</p>
     </section>
 
     <section aria-labelledby="responses" style={{marginTop:50}}>
@@ -82,8 +82,8 @@ export default function IngestDocs() {
     <section aria-labelledby="fields" style={{marginTop:50}}>
       <h2 id="fields" style={{fontSize:30,letterSpacing:"-.035em"}}>Envelope constraints</h2>
       <div className="checks">
-        {["version is exactly 2026-10-01","eventId and organizationId are required","occurredAt and message createdAt are ISO datetimes","at least one message is required","role: customer, bot, agent, or system","channel: email, chat, sms, or social","message body maximum: 50,000 characters","hints are optional and non-authoritative"].map(item=><div key={item}>✓ <b>{item}</b><span>Validator-enforced</span></div>)}
-      </div>
+        {["version is exactly 2026-10-01","eventId and organizationId are required","occurredAt and message createdAt are ISO datetimes","at least one message is required","role: customer, bot, agent, or system","channel: email, chat, sms, or social","message body maximum: 50,000 characters","hints are optional"].map(item=><div key={item}>✓ <b>{item}</b><span>Validator-enforced</span></div>)}
+      </div><p style={{color:"#60726c"}}>Contract semantics: hints are optional resolution aids, not authoritative customer or order identities.</p>
     </section>
   </main>;
 }
