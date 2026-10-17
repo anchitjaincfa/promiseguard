@@ -116,7 +116,7 @@ export class ShopifyReadOnlyAdapter {
     let after: string | null = null;
 
     for (let page = 0; page < this.maxPages; page += 1) {
-      const response = await this.query<OrdersResponse>(ORDER_EVIDENCE_QUERY, {
+      const response: OrdersResponse = await this.query<OrdersResponse>(ORDER_EVIDENCE_QUERY, {
         query: `updated_at:>=${updatedSince}`,
         after,
       });
