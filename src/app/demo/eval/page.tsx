@@ -28,7 +28,7 @@ export default function EvaluationDetail() {
     <p className="lede">This report describes an authored synthetic corpus of <b>n={scenarios.length}</b>. It demonstrates expected behavior on named fixtures. It does not estimate precision, recall, production reliability, model accuracy, or customer impact.</p>
 
     <section aria-label="Corpus summary" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(190px,100%),1fr))",gap:14,margin:"50px 0"}}>
-      {[[scenarios.length,"Authored cases"],[statuses,"Display states"],[incidents,"Expected incidents"],[review,"Human-review cases"],[blindSpots,"Declared blind spots"]].map(([value,label])=><article key={label} style={{background:"#fff",border:"1px solid #dfe7e4",borderRadius:12,padding:20}}>
+      {[[scenarios.length,"Authored cases"],[statuses,"Display states"],[incidents,"Expected incident histories"],[review,"Human-review cases"],[blindSpots,"Declared blind spots"]].map(([value,label])=><article key={label} style={{background:"#fff",border:"1px solid #dfe7e4",borderRadius:12,padding:20}}>
         <strong style={{display:"block",fontSize:32}}>{value}</strong><span style={{color:"#60726c",fontSize:13}}>{label}</span>
       </article>)}
     </section>

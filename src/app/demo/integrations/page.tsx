@@ -13,7 +13,7 @@ const links = [
 const integrations = [
   ["Scenario fixture loader","Simulated","—","In-memory authored corpus powers the demo UI."],
   ["Signed ingest validator","Built—not deployed","v2026-10-01","Validates freshness, HMAC, and schema; does not store."],
-  ["Shopify Admin","Planned","—","Orders, refunds, fulfillment, discounts, and store credit."],
+  ["Shopify Admin","Built—not deployed","2026-10","Read-only typed mapper for orders, refunds, fulfillment, discounts, and store credit."],
   ["Gorgias","Planned","—","Conversation and agent-message source."],
   ["Zendesk","Planned","—","Ticket and conversation source."],
   ["Loop Returns","Planned","—","Return-label evidence and state changes."],

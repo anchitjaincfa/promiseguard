@@ -1,6 +1,6 @@
 # Demo persistence and audit integrity
 
-PromiseGuard's interactive demo persists reviewer actions in the browser. This is intentionally local demo state: it is not a compliance ledger, a server-side source of truth, or a substitute for authenticated audit storage.
+PromiseGuard's interactive demo uses the shipped store and hook to persist acknowledge, resolve, reopen, and demo-clock actions in the browser. This is intentionally local demo state: it is not a compliance ledger, a server-side source of truth, or a substitute for authenticated audit storage.
 
 ## Data model
 
