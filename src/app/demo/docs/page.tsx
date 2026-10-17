@@ -20,7 +20,7 @@ const curlExample = [
   "  -H \"x-promiseguard-timestamp: $TIMESTAMP\" \\",
   "  -H \"x-promiseguard-signature: $SIGNATURE\" \\",
   "  --data \"$BODY\""
-].join("\\n");
+].join("\n");
 
 export default function IngestDocs() {
   return <main className="content" style={{paddingTop:64,maxWidth:1180,margin:"0 auto"}}>
