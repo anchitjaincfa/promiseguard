@@ -130,9 +130,7 @@ export function hashCanonical(value: unknown): string {
   return `${HASH_ALGORITHM}:${hash.toString(16).padStart(16, "0")}`;
 }
 
-export function unsignedEvent(event: AuditEvent): Omit<AuditEvent, "hash">;
-export function unsignedEvent(event: LegacyAuditEvent): Omit<LegacyAuditEvent, "hash">;
-export function unsignedEvent(event: AuditEvent | LegacyAuditEvent) {
+export function unsignedEvent(event: AuditEvent | LegacyAuditEvent): Omit<AuditEvent, "hash"> | Omit<LegacyAuditEvent, "hash"> {
   const { hash: _hash, ...unsigned } = event;
   return unsigned;
 }
@@ -204,7 +202,7 @@ function parseAction(value: unknown, legacy: boolean): AuditAction | LegacyAudit
   }
   if (type === "resolve") {
     const note = requireOptionalString(value.note, "Action note");
-    const base = { type, targetId: requireString(value.targetId, "Action target"), ...(note ? { note } : {}) };
+    const base = { type: "resolve" as const, targetId: requireString(value.targetId, "Action target"), ...(note ? { note } : {}) };
     if (legacy) return { ...base, decision: requireDisposition(value.decision) };
     return { ...base, disposition: requireDisposition(value.disposition) };
   }
@@ -241,7 +239,7 @@ function verifyChain<T extends AuditEvent | LegacyAuditEvent>(events: readonly T
     if (event.previousHash !== previousHash) {
       throw new AuditIntegrityError(`Broken previous-hash link at sequence ${sequence}`, sequence);
     }
-    const expected = computeEventHash(unsignedEvent(event) as Omit<AuditEvent, "hash">);
+    const expected = hashCanonical(unsignedEvent(event));
     if (event.hash !== expected) throw new AuditIntegrityError(`Hash mismatch at sequence ${sequence}`, sequence);
     previousHash = event.hash;
   });
@@ -310,7 +308,7 @@ export function encodeAuditLog(events: readonly AuditEvent[]): string {
   return canonicalSerialize({
     schemaVersion: AUDIT_SCHEMA_VERSION,
     hashAlgorithm: HASH_ALGORITHM,
-    events,
+    events: [...events],
   } satisfies AuditEnvelope);
 }
 
