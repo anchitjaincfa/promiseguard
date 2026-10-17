@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore } from "react";
-import type { AuditAction, AuditEvent } from "@/lib/audit";
+import type { AuditAction, AuditEvent } from "../lib/audit";
 import {
   getBrowserDemoStore,
   SERVER_DEMO_SNAPSHOT,
   type AppendOptions,
   type DemoStore,
   type DemoStoreSnapshot,
-} from "@/lib/demo-store";
+} from "../lib/demo-store";
 
 export interface UseDemoStoreResult extends DemoStoreSnapshot {
   append(action: AuditAction, options: Omit<AppendOptions, "expectedHead"> & { expectedHead?: string | null }): AuditEvent;
