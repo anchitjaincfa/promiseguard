@@ -42,7 +42,7 @@ export default function NotificationPreviews() {
             <div aria-hidden="true" style={{width:40,height:40,borderRadius:9,display:"grid",placeItems:"center",background:"#0e6f54",color:"#fff",fontWeight:800}}>P</div>
             <div style={{minWidth:0}}>
               <p style={{margin:"0 0 8px"}}><b>PromiseGuard</b> <span style={{fontSize:12,color:"#52645e"}}>APP · preview</span></p>
-              <p style={{lineHeight:1.55,margin:"0 0 14px"}}><b style={{textTransform:"capitalize"}}>{scenario.severity}: {scenario.incident?.replaceAll("_"," ")}</b><br/>{scenario.agent} · {amount} · {scenario.summary}</p>
+              <p style={{lineHeight:1.55,margin:"0 0 14px"}}><b style={{textTransform:"capitalize"}}>{scenario.severity}: {incidentLabel}</b><br/>{scenario.agent} · {amount} · {scenario.summary}</p>
               <div style={{borderLeft:"4px solid #d64e45",background:"#f8faf9",padding:14,borderRadius:6}}>
                 <b>{scenario.id} · {scenario.title}</b>
                 <p style={{color:"#60726c",margin:"7px 0"}}>“{scenario.sourceSpan}”</p>
@@ -71,7 +71,7 @@ export default function NotificationPreviews() {
             <p style={{lineHeight:1.65,color:"#405750"}}>Scenario <b>{scenario.id}</b> concerns {amount}. {scenario.summary} The authored fixture source span is “{scenario.sourceSpan}”</p>
             <div style={{background:"#fff1ef",border:"1px solid #edc5bf",borderRadius:10,padding:16,margin:"20px 0"}}>
               <b>Suggested operator action</b>
-              <p style={{margin:"7px 0 0",color:"#604944",lineHeight:1.55}}>Confirm the order and payment rail, then correct the customer record or issue the promised refund.</p>
+              <p style={{margin:"7px 0 0",color:"#604944",lineHeight:1.55}}>Review the {scenario.action.replaceAll("_"," ")} evidence, confirm the order and payment rail, then correct the customer record or satisfy the promise.</p>
             </div>
             <span style={{display:"inline-flex",padding:"12px 16px",border:"1px dashed #60726c",borderRadius:9,opacity:.72,cursor:"not-allowed"}}>Review evidence (preview)</span>
             <p style={{fontSize:11,color:"#52645e",marginTop:28}}>Preview generated from authored synthetic data. This message was not delivered.</p>

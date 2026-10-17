@@ -35,7 +35,7 @@ export default function IngestDocs() {
 
     <aside role="note" style={{margin:"38px 0",padding:24,border:"1px solid #e6c878",borderRadius:14,background:"#fff8e8"}}>
       <strong style={{display:"block",marginBottom:8}}>Deployment truth: built, not deployed for live ingestion</strong>
-      <p style={{margin:0,lineHeight:1.55,color:"#665830"}}>If <code>INGEST_VALIDATOR_SECRET</code> is absent, this demo intentionally returns <code>503</code> with <code>{JSON.stringify({error:"not_configured",message:"Live ingestion is disabled in this demo."})}</code>. No queue, database write, replay worker, or live connector is attached. Replays inside the five-minute timestamp tolerance are not detected because this demo has no nonce or idempotency store.</p>
+      <p style={{margin:0,lineHeight:1.55,color:"#665830"}}>If <code>INGEST_VALIDATOR_SECRET</code> is absent, this demo intentionally returns <code>503</code> with <code style={{overflowWrap:"anywhere"}}>{JSON.stringify({error:"not_configured",message:"Live ingestion is disabled in this demo."})}</code>. No queue, database write, replay worker, or live connector is attached. Replays inside the five-minute timestamp tolerance are not detected because this demo has no nonce or idempotency store.</p>
     </aside>
 
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(310px,100%),1fr))",gap:18}}>
